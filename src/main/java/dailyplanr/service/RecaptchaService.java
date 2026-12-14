@@ -3,6 +3,10 @@ package dailyplanr.service;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -26,9 +30,14 @@ public class RecaptchaService {
 	        requestMap.add("response", recaptchaResponse);
 
 	        try {
-	            @SuppressWarnings("unchecked")
-				Map<String, Object> apiResponse = restTemplate.postForObject(GOOGLE_RECAPTCHA_VERIFY_URL, requestMap, Map.class);
-	            return apiResponse != null && Boolean.TRUE.equals(apiResponse.get("success"));
+	        	ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+	               GOOGLE_RECAPTCHA_VERIFY_URL,
+	               HttpMethod.POST,
+	               new HttpEntity<>(requestMap),
+	               new ParameterizedTypeReference<Map<String, Object>>() {}
+	                    );
+	        	 Map<String, Object> apiResponse = response.getBody();
+	        	 return apiResponse != null && Boolean.TRUE.equals(apiResponse.get("success"));
 	        } catch (Exception e) {
 	            return false;
 	        }
