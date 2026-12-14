@@ -24,6 +24,7 @@ import dailyplanr.models.User;
 import dailyplanr.models.UserRepository;
 import dailyplanr.service.CategoryService;
 import dailyplanr.service.Mail;
+import dailyplanr.service.RecaptchaService;
 import dailyplanr.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -42,6 +43,9 @@ public class UserController {
 	
 	@Autowired
 	private UserService userService;
+	
+    @Autowired
+    private RecaptchaService recaptchaService;
 
 	@Inject
 	private LoggedUser loggedUser;
@@ -245,9 +249,13 @@ public class UserController {
 
 	@PostMapping("/sendcontact")
 	public String sendContact(@RequestParam String userEmail, @RequestParam String subject,
-			@RequestParam String message, RedirectAttributes redirAttrs){
+			@RequestParam String message, @RequestParam(name = "g-recaptcha-response", defaultValue = "") String captchaResponse, RedirectAttributes redirAttrs){
 		String passwordEmail = mail.getPasswordMail();
 		try {
+	        if (!recaptchaService.validarCaptcha(captchaResponse)) {
+	            redirAttrs.addFlashAttribute("error", "Por favor, confirme que você não é um robô.");
+	            return "redirect:/index";
+	        }
 			Mail mm = new Mail();
 			String sender = mm.sendContactEmail(userEmail, subject, message, passwordEmail);
 			if(sender.equalsIgnoreCase("success")) {
