@@ -253,7 +253,7 @@ public class UserController {
 		String passwordEmail = mail.getPasswordMail();
 		try {
 	        if (!recaptchaService.validarCaptcha(captchaResponse)) {
-	            redirAttrs.addFlashAttribute("error", "Por favor, confirme que você não é um robô.");
+	            redirAttrs.addFlashAttribute("error", "Please confirm that you are not a robot.");
 	            return "redirect:/index";
 	        }
 			Mail mm = new Mail();
