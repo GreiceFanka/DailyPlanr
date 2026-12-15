@@ -5,7 +5,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
@@ -28,12 +30,17 @@ public class RecaptchaService {
 	        MultiValueMap<String, String> requestMap = new LinkedMultiValueMap<>();
 	        requestMap.add("secret", secretKey);
 	        requestMap.add("response", recaptchaResponse);
+	        HttpHeaders headers = new HttpHeaders();
+	        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+	        HttpEntity<MultiValueMap<String, String>> requestEntity =
+	                new HttpEntity<>(requestMap, headers);
 
 	        try {
 	        	ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
 	               GOOGLE_RECAPTCHA_VERIFY_URL,
 	               HttpMethod.POST,
-	               new HttpEntity<>(requestMap),
+	               requestEntity,
 	               new ParameterizedTypeReference<Map<String, Object>>() {}
 	                    );
 	        	 Map<String, Object> apiResponse = response.getBody();
